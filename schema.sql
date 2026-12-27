@@ -1,0 +1,12 @@
+create table profiles(id uuid primary key references auth.users on delete cascade, role text not null default 'student' check(role in('student','admin')));
+create table materials(id bigint generated always as identity primary key, title text not null check(char_length(title) between 1 and 150), category text not null, path text not null, file_url text not null, created_at timestamptz default now());
+create function new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into profiles(id) values(new.id); return new; end $$;
+create trigger on_signup after insert on auth.users for each row execute function new_user();
+create function is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from profiles where id=auth.uid() and role='admin') $$;
+alter table profiles enable row level security;
+alter table materials enable row level security;
+create policy own_profile on profiles for select using(id=auth.uid());
+create policy read_all on materials for select using(true);
+create policy admin_write on materials for all using(is_admin()) with check(is_admin());
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('files','files',true,10485760,array['application/pdf']);
+create policy admin_files on storage.objects for all to authenticated using(bucket_id='files' and is_admin()) with check(bucket_id='files' and is_admin());
