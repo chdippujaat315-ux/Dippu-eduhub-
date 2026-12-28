@@ -1,3 +1,4 @@
-// Supabase > Project Settings > API. Only the "anon / publishable" key goes here.
-// NEVER put the service_role / secret key in this file.
-window.CONFIG={url:"",key:""};
+window.CONFIG={
+  url:"https://zleetckfmxavznwggtmb.supabase.co",
+  key:sb_publishable_5Y4ru41zy4hrAq69icxFdQ_LJPHq4yz
+};
